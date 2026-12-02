@@ -33,3 +33,17 @@ export function isInBounds(
   const colInBounds = col >= 0 && col < maxCol;
   return rowInBounds && colInBounds;
 }
+
+export function countArrayItems(list: string[] | number[]) {
+  const counts: Map<string | number, number> = new Map();
+
+  list.forEach((item) => {
+    const prev = counts.get(item);
+    if (!prev) {
+      counts.set(item, 1);
+    } else {
+      counts.set(item, prev + 1);
+    }
+  })
+  return counts;
+}

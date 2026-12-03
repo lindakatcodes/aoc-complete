@@ -32,17 +32,36 @@ const runSimpleProgram = (program): number[] => {
 const runMaxProgram = (program): number[] => {
   const programSteps = program.split('');
   let counts: number[] = [];
-  let currentPos = pattern[0];
 
-  // all the r's * 6; then dist from r to the next letter; then next letter * 6 (but minus one letter since we moved); repeat until done
-  const groupedSteps = programSteps.sort((a, b) => (pattern.indexOf(a) - pattern.indexOf(b)));
+  // build out a grouping for each letter of how far away all the other letters are
+  // then can find the next farthest letter when ready to move on 
+  // could still use the map? have a count of how many times each letter appears
+  // when it's out, see which one is next and add that dist and subtract 1 from that next letters count
+  const letterDistances = {};
+  pattern.forEach((letter) => {
+    switch (letter) {
+      case 'r':
+        letterDistances['r'] = { r: 6, o: 1, y: 2, g: 3, b: 4, v: 5 };
+        break;
+      case 'o':
+        letterDistances['o'] = { r: 5, o: 6, y: 1, g: 2, b: 3, v: 4 };
+        break;
+      case 'y':
+        letterDistances['y'] = { r: 4, o: 5, y: 6, g: 1, b: 2, v: 3 };
+        break;
+      case 'g':
+        letterDistances['g'] = { r: 3, o: 4, y: 5, g: 6, b: 1, v: 2 };
+        break;
+      case 'b':
+        letterDistances['b'] = { r: 2, o: 3, y: 4, g: 5, b: 6, v: 1 };
+        break;
+      case 'v':
+        letterDistances['v'] = { r: 1, o: 2, y: 3, g: 4, b: 5, v: 6 };
+        break;
+    }
+  })
 
-  // they sort but in pattern order; so want to process all the r, then find the farthest one;
-  // r, r, no more r = dist r-y, dist r-b, b is farther it wins, record r-b
-  // b, no more b = dist b-y, record b-y, y
-
-
-
+  const letterCounts = h.countArrayItems(programSteps);
 
   return counts;
 }

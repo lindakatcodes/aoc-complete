@@ -30,13 +30,11 @@ const runSimpleProgram = (program): number[] => {
 }
 
 const runMaxProgram = (program): number[] => {
-  const programSteps = program.split('');
-  let counts: number[] = [];
+  const programSteps: string[] = program.split('');
+  const arrByDist: number[] = [];
+  let currentPos = 'r';
+  const seenLetters: string[] = [];
 
-  // build out a grouping for each letter of how far away all the other letters are
-  // then can find the next farthest letter when ready to move on 
-  // could still use the map? have a count of how many times each letter appears
-  // when it's out, see which one is next and add that dist and subtract 1 from that next letters count
   const letterDistances = {};
   pattern.forEach((letter) => {
     switch (letter) {
@@ -61,9 +59,33 @@ const runMaxProgram = (program): number[] => {
     }
   })
 
-  const letterCounts = h.countArrayItems(programSteps);
+  while (arrByDist.length !== programSteps.length) {
+    const currMatches = programSteps.filter((step) => step === currentPos);
 
-  return counts;
+    if (currentPos !== 'r') currMatches.pop();
+
+    currMatches.forEach((match) => arrByDist.push(6));
+
+    const remainingSteps = programSteps.filter((step) => step !== currentPos && !seenLetters.includes(step));
+
+    if (remainingSteps.length) {
+      let nextLetter = currentPos;
+      let nextDist = 0;
+      remainingSteps.forEach((letter) => {
+        const distFromCurrent = letterDistances[currentPos][letter];
+        if (distFromCurrent > nextDist) {
+          nextLetter = letter;
+          nextDist = distFromCurrent;
+        }
+      })
+
+      arrByDist.push(letterDistances[currentPos][nextLetter]);
+      seenLetters.push(currentPos);
+      currentPos = nextLetter;
+    }
+  }
+
+  return arrByDist;
 }
 
 // part 1 logic
@@ -72,7 +94,9 @@ const sum = h.sumNumberArray(steps);
 console.log(`part 1: ${sum}`)
 
 // part 2 logic
-// console.log(`part 2: ${}`)
+const improvedSteps = runMaxProgram(initData);
+const improvedSum = h.sumNumberArray(improvedSteps);
+console.log(`part 2: ${improvedSum}`)
 
 // tests
 if (import.meta.vitest) {
@@ -98,9 +122,7 @@ if (import.meta.vitest) {
     it("solves part 2", () => {
       sampleInput.map((program, idx) => {
         const maxDists = runMaxProgram(program);
-        console.log(maxDists);
         const answer = h.sumNumberArray(maxDists);
-        console.log(answer);
         expect(answer).toEqual(sampleAnswers[idx])
       })
     });
